@@ -230,8 +230,7 @@ def parse_vcf_line(
     row.update(csq_dict)
 
     # populate row with values from FORMAT column
-    # Use empty string for fields absent from a particular record (e.g. AF is
-    # missing from DeepSomatic records which use VAF instead).
+    # Use empty string for fields absent from a particular record.
     for key in format_fields:
         row[key] = format_dict.get(key, "")
 
