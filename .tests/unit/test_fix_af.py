@@ -87,8 +87,8 @@ class TestSnvConcatAfVafFallback:
         assert "AF" in rec.info, "INFO/AF should be set for a ClairS-TO record"
         assert pytest.approx(rec.info["AF"][0]) == 0.35
 
-    def test_deepsomatic_record_vaf_fallback_to_info_af(self, tmp_path):
-        """DeepSomatic style: FORMAT/AF absent, FORMAT/VAF present → INFO/AF set from VAF."""
+    def test_deepsomatic_record_vaf_fallback_to_info_and_format_af(self, tmp_path):
+        """DeepSomatic style: FORMAT/AF absent, FORMAT/VAF present → INFO/AF and FORMAT/AF set from VAF."""
         data = ["chr1\t200\t.\tG\tC\t.\tPASS\t.\tGT:VAF:DP\t0/1:0.42:60\n"]
         in_path = _write_vcf(tmp_path, "deepsomatic.vcf", _VCF_HEADER_DEEPSOMATIC, data)
         out_path = str(tmp_path / "out_deepsomatic.vcf.gz")
@@ -100,6 +100,10 @@ class TestSnvConcatAfVafFallback:
         rec = _read_first_record(out_path)
         assert "AF" in rec.info, "INFO/AF should be populated via VAF fallback"
         assert pytest.approx(rec.info["AF"][0]) == 0.42
+        # FORMAT/AF must also be filled (issue #101: the Excel report reads FORMAT/AF).
+        # The DeepSomatic header has no FORMAT/AF line, so this also covers modifyHeader adding it.
+        assert "AF" in rec.header.formats
+        assert pytest.approx(rec.samples[0]["AF"][0]) == 0.42
 
     def test_neither_af_nor_vaf_emits_warning_and_no_info_af(self, tmp_path, caplog):
         """Record with neither FORMAT/AF nor FORMAT/VAF: INFO/AF absent, warning logged."""
