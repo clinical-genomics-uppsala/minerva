@@ -4,8 +4,10 @@ __email__ = "martin.rippin@igp.uu.se"
 __license__ = "GPL-3"
 
 # Local copy of hydra-genetics/snv_indels fix_af.py with snv_concat added as a
-# valid caller (treated identically to clairs_to: FORMAT/AF is propagated to
-# INFO/AF with no transformation). All other logic is unchanged from upstream.
+# valid caller (concat of clairs_to + deepsomatic). FORMAT/AF is propagated to
+# INFO/AF; for DeepSomatic records, which carry FORMAT/VAF instead of FORMAT/AF,
+# VAF is copied into both INFO/AF and FORMAT/AF. All other logic is unchanged
+# from upstream.
 
 import logging
 
@@ -51,7 +53,7 @@ def modifyHeader(caller: str, header: pysam.libcbcf.VariantHeader):
         "pbrun_deepvariant",
         "deepvariant",
         "clairs_to",
-        "snv_concat",  # concat of clairs_to + deepsomatic; FORMAT/AF already present
+        "snv_concat",  # concat of clairs_to + deepsomatic
     ):
         header.info.add("AF", "A", "Float", "Allele frequency")
     elif caller == "varscan":
@@ -60,6 +62,18 @@ def modifyHeader(caller: str, header: pysam.libcbcf.VariantHeader):
             "A",
             "Float",
             "Allele count divided on depth (Quality of bases: Phred score >= 15)",
+        )
+    if caller == "snv_concat" and "AF" not in header.formats:
+        # DeepSomatic VAF is copied into FORMAT/AF; normally the ClairS-TO header
+        # already declares it, but pysam cannot write an undeclared FORMAT field.
+        header.add_meta(
+            "FORMAT",
+            items=[
+                ("ID", "AF"),
+                ("Number", "A"),
+                ("Type", "Float"),
+                ("Description", "Allele frequency"),
+            ],
         )
     return header
 
@@ -95,9 +109,13 @@ def writeNewVcf(
         elif caller in ("clairs_to", "snv_concat"):
             # ClairS-TO reports FORMAT/AF; DeepSomatic reports FORMAT/VAF.
             # Try AF first, fall back to VAF so both caller types are handled.
+            # VAF is also copied into FORMAT/AF so downstream steps (e.g. the
+            # Excel report) read one field for both callers.
             af = row.samples[0].get("AF")
             if af is None:
                 af = row.samples[0].get("VAF")
+                if af is not None:
+                    row.samples[0]["AF"] = af
             if af is not None:
                 row.info["AF"] = af
             else:
