@@ -323,8 +323,8 @@ rule snv_indels_bcftools_concat_callers:
 
 # fix AF entries
 # Local script overrides the module's fix_af.py to add snv_concat as a valid
-# caller (the concat of clairs_to + deepsomatic VCFs), treated identically to
-# clairs_to: FORMAT/AF is propagated to INFO/AF with no transformation.
+# caller (the concat of clairs_to + deepsomatic VCFs): FORMAT/AF is propagated
+# to INFO/AF, and DeepSomatic FORMAT/VAF is copied into INFO/AF and FORMAT/AF.
 rule fix_af:
     input:
         vcf=get_snv_caller_output,
@@ -660,7 +660,7 @@ rule reports_compile_xlsx_report:
                     "clairs-to": config.get("clairs_to_call", {}).get("container", ""),
                     "deepsomatic": config.get("deepsomatic_t_only", {}).get("container", ""),
                 }
-                if config.get("use_deepsomatic", False)
+                if config["use_deepsomatic"]
                 else {"clairs-to": config.get("clairs_to_call", {}).get("container", "")}
             ),
         },
