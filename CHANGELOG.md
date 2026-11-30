@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.2](https://github.com/clinical-genomics-uppsala/minerva/compare/v0.10.1...v0.10.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* copy DeepSomatic VAF into FORMAT/AF in fix_af ([39cef11](https://github.com/clinical-genomics-uppsala/minerva/commit/39cef113aecb1998c80fcdb022480071e4451fa1))
+* copy DeepSomatic VAF into FORMAT/AF in fix_af ([30d9cb5](https://github.com/clinical-genomics-uppsala/minerva/commit/30d9cb5bd4c0eba066b8088e929e8af0fff0f25d)), closes [#101](https://github.com/clinical-genomics-uppsala/minerva/issues/101)
+* make use_deepsomatic a required config key ([3882a8f](https://github.com/clinical-genomics-uppsala/minerva/commit/3882a8f3355e062e2b9ad1f751fba951c10aed5a))
+* make use_deepsomatic a required config key ([4f4d6a2](https://github.com/clinical-genomics-uppsala/minerva/commit/4f4d6a22153a43a172cb85bc66479ead2cd7f85b)), closes [#102](https://github.com/clinical-genomics-uppsala/minerva/issues/102)
+
 ## [0.10.1](https://github.com/clinical-genomics-uppsala/minerva/compare/v0.10.0...v0.10.1) (2026-11-20)
 
 
