@@ -39,6 +39,9 @@ properties:
       design_bed:
         type: string
         description: "BED file with regions included in design."
+      cnv_excluded_regions:
+        type: string
+        description: "BED (optionally bgzipped) of regions excluded from HiFiCNV calling."
       sv_databases:
         type: array
         description: "Population SV VCF files used to build the SVDB SQLite database (e.g. gnomAD SV, custom PoN)."
@@ -212,6 +215,19 @@ properties:
   PON_DATA:
     type: string
     description: "Base path to panel-of-normals directory; use {{PON_DATA}} in other string values to reference it."
+
+  hificnv:
+    type: object
+    description: "Configuration for HiFiCNV, a copy number caller for PacBio HiFi reads (run on the pbmm2 BAM)."
+    properties:
+      container:
+        type: string
+        description: "Container image used for HiFiCNV."
+      exclude:
+        type: string
+        description: "BED file of regions HiFiCNV should ignore. Must be set - the rule always passes --exclude."
+        minLength: 1
+    required: ["container", "exclude"]
 
   merge_cnv_json:
     type: object
@@ -490,6 +506,7 @@ required:
   - compile_xlsx_report
   - filter_vcf
   - general_report
+  - hificnv
   - merge_cnv_json
   - mosdepth
   - multiqc

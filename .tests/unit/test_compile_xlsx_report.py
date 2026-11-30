@@ -260,6 +260,7 @@ def test_parse_cnvkit_vcf_line(line, expected):
     [
         ("docker://hydragenetics/severus:1.5", "1.5"),
         ("docker://hydragenetics/pbmm2:1.16", "1.16"),
+        ("docker://hydragenetics/hificnv:1.0.1", "1.0.1"),
         ("docker://hkubal/clairs-to:latest", "latest"),
         ("docker://org/tool:", ""),
         ("someimage", "unknown"),
